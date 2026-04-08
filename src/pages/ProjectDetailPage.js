@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -56,11 +56,7 @@ export default function ProjectDetailPage() {
     remark: ''
   });
 
-  useEffect(() => {
-    fetchProjectData();
-  }, [id]);
-
-  const fetchProjectData = async () => {
+  const fetchProjectData = useCallback(async () => {
     try {
       const [projectRes, costsRes, paymentsRes] = await Promise.all([
         axios.get(`${API_URL}/projects/${id}`),
@@ -87,7 +83,11 @@ export default function ProjectDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, navigate]);
+
+  useEffect(() => {
+    fetchProjectData();
+  }, [fetchProjectData]);
 
   const handleUpdateProject = async (e) => {
     e.preventDefault();
