@@ -7,9 +7,10 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Plus, Receipt, Trash2, Download, Eye, Calendar, Package, Edit } from 'lucide-react';
+import { Plus, Receipt, Trash2, Download, Eye, Calendar, Package, Edit, Search } from 'lucide-react';
 import { formatCurrency, formatDate } from '../lib/utils';
 import { toast } from 'sonner';
+import blackLogo from '../assets/blacktextlogo.png';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL + '/api';
 
@@ -30,6 +31,9 @@ export default function QuotationsPage() {
   const [previewDialog, setPreviewDialog] = useState(false);
   const [selectedQuotation, setSelectedQuotation] = useState(null);
   const [editingQuotation, setEditingQuotation] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [formData, setFormData] = useState({
     client_name: '',
     client_address: '',
@@ -40,14 +44,16 @@ export default function QuotationsPage() {
     items: [{ ...emptyItem }]
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const [quotationsRes, signatoriesRes, settingsRes] = await Promise.all([
-        axios.get(`${API_URL}/quotations`),
+        axios.get(`${API_URL}/quotations`, {
+          params: {
+            q: searchQuery || undefined,
+            start_date: startDate || undefined,
+            end_date: endDate || undefined
+          }
+        }),
         axios.get(`${API_URL}/signatories`),
         axios.get(`${API_URL}/settings/company`)
       ]);
@@ -60,6 +66,11 @@ export default function QuotationsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, startDate, endDate]);
 
   const calculateTotal = (items) => {
     return items.reduce((sum, item) => {
@@ -412,6 +423,44 @@ export default function QuotationsPage() {
         </Dialog>
       </div>
 
+      {/* Filters */}
+      <Card className="border-slate-200">
+        <CardContent className="p-4">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search by client, mobile, address, or product..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+                data-testid="quotation-search-input"
+              />
+            </div>
+            <div className="flex gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">Start Date</Label>
+                <Input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  data-testid="quotation-start-date"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">End Date</Label>
+                <Input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  data-testid="quotation-end-date"
+                />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Quotations Grid */}
       {quotations.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -451,7 +500,7 @@ export default function QuotationsPage() {
 
                 <div className="flex items-center gap-2 text-xs text-slate-400">
                   <Calendar className="h-3 w-3" />
-                  Valid for {quotation.validity_days} days • {formatDate(quotation.created_at)}
+                  Valid for {quotation.validity_days} days | {formatDate(quotation.created_at)}
                 </div>
 
                 <div className="flex gap-2 pt-2">
@@ -520,11 +569,7 @@ export default function QuotationsPage() {
               {/* Header */}
               <div className="flex items-start justify-between mb-6">
                 <div>
-                  <img 
-                    src="https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png" 
-                    alt="Logo" 
-                    className="h-12 w-auto mb-2"
-                  />
+                  <img src={blackLogo} alt="Logo" className="h-12 w-auto mb-2" />
                   <h2 className="text-lg font-bold text-slate-900">{companySettings.company_name || 'URBAN SIGHT Real Estate LTD'}</h2>
                 </div>
                 <div className="text-right">

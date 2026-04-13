@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Building2, ChartBar, FileText, Receipt, ArrowRight, CheckCircle } from 'lucide-react';
 import whiteLogo from '../assets/urbanwhitelogo.png';
+import blackLogo from '../assets/blacktextlogo.png';
 
-const LOGO_URL = "https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png";
 const HERO_BG = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80";
 
 const features = [
@@ -49,7 +49,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <img src={whiteLogo} alt="Urban Sight" className="h-10 w-auto" />
+              <img src={blackLogo} alt="Urban Sight" className="h-10 w-auto" />
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -206,7 +206,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-3">
-              <img src={LOGO_URL} alt="Urban Sight" className="h-10 w-auto" />
+              <img src={whiteLogo} alt="Urban Sight" className="h-10 w-auto" />
             </div>
             <p className="text-slate-400 text-sm">
               (c) 2024 URBAN SIGHT Real Estate LTD. All rights reserved.

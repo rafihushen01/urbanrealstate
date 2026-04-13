@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Plus, FileText, Trash2, Download, Eye, Calendar, Edit } from 'lucide-react';
 import { formatDate } from '../lib/utils';
 import { toast } from 'sonner';
+import blackLogo from '../assets/blacktextlogo.png';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL + '/api';
 
@@ -412,11 +413,7 @@ export default function LetterheadsPage() {
                 <div className="p-10">
               {/* Header */}
               <div className="text-center mb-6 pb-4 border-b-2 border-primary">
-                <img 
-                  src="https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png" 
-                  alt="Logo" 
-                  className="h-16 w-auto mx-auto mb-3"
-                />
+                <img src={blackLogo} alt="Logo" className="h-16 w-auto mx-auto mb-3" />
                 <h2 className="text-xl font-bold text-slate-900">{companySettings.company_name || 'URBAN SIGHT Real Estate LTD'}</h2>
                 <p className="text-sm text-slate-500">Professional Real Estate Solutions</p>
               </div>
