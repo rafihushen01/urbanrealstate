@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { 
   LayoutDashboard, 
   Building2, 
+  Users,
   FileText, 
   Receipt, 
   LogOut,
@@ -19,6 +20,7 @@ const LOGO_URL = "https://customer-assets.emergentagent.com/job_5570223f-9857-40
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
   { icon: Building2, label: 'Projects', path: '/dashboard/projects' },
+  { icon: Users, label: 'Clients', path: '/dashboard/clients' },
   { icon: FileText, label: 'Letterheads', path: '/dashboard/letterheads' },
   { icon: Receipt, label: 'Quotations', path: '/dashboard/quotations' },
   { icon: Settings, label: 'Settings', path: '/dashboard/settings' },

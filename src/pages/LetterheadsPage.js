@@ -22,6 +22,9 @@ export default function LetterheadsPage() {
   const [previewDialog, setPreviewDialog] = useState(false);
   const [selectedLetterhead, setSelectedLetterhead] = useState(null);
   const [editingLetterhead, setEditingLetterhead] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -32,12 +35,18 @@ export default function LetterheadsPage() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [searchQuery, startDate, endDate]);
 
   const fetchData = async () => {
     try {
       const [letterheadsRes, signatoriesRes, settingsRes] = await Promise.all([
-        axios.get(`${API_URL}/letterheads`),
+        axios.get(`${API_URL}/letterheads`, {
+          params: {
+            q: searchQuery || undefined,
+            start_date: startDate || undefined,
+            end_date: endDate || undefined
+          }
+        }),
         axios.get(`${API_URL}/signatories`),
         axios.get(`${API_URL}/settings/company`)
       ]);
@@ -83,6 +92,18 @@ export default function LetterheadsPage() {
     setEditingLetterhead(letterhead);
     setFormData({
       title: letterhead.title,
+      content: letterhead.content,
+      recipient_name: letterhead.recipient_name || '',
+      recipient_address: letterhead.recipient_address || '',
+      signatory_id: letterhead.signatory_id || ''
+    });
+    setDialogOpen(true);
+  };
+
+  const handleCopy = (letterhead) => {
+    setEditingLetterhead(null);
+    setFormData({
+      title: `Copy of ${letterhead.title}`,
       content: letterhead.content,
       recipient_name: letterhead.recipient_name || '',
       recipient_address: letterhead.recipient_address || '',
@@ -244,6 +265,42 @@ export default function LetterheadsPage() {
         </Dialog>
       </div>
 
+      {/* Filters */}
+      <Card className="border-slate-200">
+        <CardContent className="p-4">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="flex-1">
+              <Input
+                placeholder="Search by title or recipient..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                data-testid="letterhead-search-input"
+              />
+            </div>
+            <div className="flex gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">Start Date</Label>
+                <Input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  data-testid="letterhead-start-date"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">End Date</Label>
+                <Input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  data-testid="letterhead-end-date"
+                />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Letterheads Grid */}
       {letterheads.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -292,6 +349,14 @@ export default function LetterheadsPage() {
                   <Button
                     variant="outline"
                     size="sm"
+                    onClick={() => handleCopy(letterhead)}
+                    data-testid={`copy-letterhead-${letterhead.id}`}
+                  >
+                    Copy
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleEdit(letterhead)}
                     data-testid={`edit-letterhead-${letterhead.id}`}
                   >
@@ -335,12 +400,16 @@ export default function LetterheadsPage() {
 
       {/* Preview Dialog */}
       <Dialog open={previewDialog} onOpenChange={setPreviewDialog}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-[920px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Letterhead Preview</DialogTitle>
           </DialogHeader>
           {selectedLetterhead && (
-            <div className="mt-4 p-8 bg-white border border-slate-200 rounded-lg shadow-inner">
+            <div className="mt-4 bg-slate-100 p-4 rounded-lg">
+              <div className="mx-auto bg-white border border-slate-200 shadow-inner rounded-md"
+                style={{ width: '794px', minHeight: '1123px' }}
+              >
+                <div className="p-10">
               {/* Header */}
               <div className="text-center mb-6 pb-4 border-b-2 border-primary">
                 <img 
@@ -401,6 +470,8 @@ export default function LetterheadsPage() {
               {/* Footer */}
               <div className="mt-12 pt-4 border-t border-slate-200 text-center text-xs text-slate-400">
                 {companySettings.company_name || 'URBAN SIGHT Real Estate LTD'} | Email: {companySettings.email || 'info@urbansight.com'} | Phone: {companySettings.phone || '+880 1234 567890'}
+              </div>
+                </div>
               </div>
             </div>
           )}

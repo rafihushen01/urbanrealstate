@@ -50,13 +50,31 @@ export default function LandingPage() {
             <div className="flex items-center gap-3">
               <img src={LOGO_URL} alt="Urban Sight" className="h-10 w-auto" />
             </div>
-            <Button 
-              data-testid="nav-login-btn"
-              onClick={() => navigate('/login')}
-              className="btn-primary rounded-md px-6"
-            >
-              Admin Login
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                data-testid="nav-client-login-btn"
+                onClick={() => navigate('/client/login')}
+                className="rounded-md px-4"
+              >
+                Client Login
+              </Button>
+              <Button
+                variant="outline"
+                data-testid="nav-client-register-btn"
+                onClick={() => navigate('/client/register')}
+                className="rounded-md px-4"
+              >
+                Client Register
+              </Button>
+              <Button 
+                data-testid="nav-login-btn"
+                onClick={() => navigate('/login')}
+                className="btn-primary rounded-md px-6"
+              >
+                Admin Login
+              </Button>
+            </div>
           </div>
         </div>
       </nav>

@@ -20,6 +20,8 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -33,11 +35,17 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     fetchProjects();
-  }, []);
+  }, [searchQuery, startDate, endDate]);
 
   const fetchProjects = async () => {
     try {
-      const response = await axios.get(`${API_URL}/projects`);
+      const response = await axios.get(`${API_URL}/projects`, {
+        params: {
+          q: searchQuery || undefined,
+          start_date: startDate || undefined,
+          end_date: endDate || undefined
+        }
+      });
       setProjects(response.data);
     } catch (error) {
       toast.error('Failed to fetch projects');
@@ -82,7 +90,20 @@ export default function ProjectsPage() {
     const matchesSearch = project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          project.client_name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    let matchesDate = true;
+    if (startDate || endDate) {
+      const created = new Date(project.created_at);
+      if (startDate) {
+        const start = new Date(startDate);
+        matchesDate = matchesDate && created >= start;
+      }
+      if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        matchesDate = matchesDate && created <= end;
+      }
+    }
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   if (loading) {
@@ -191,7 +212,7 @@ export default function ProjectsPage() {
       {/* Filters */}
       <Card className="border-slate-200">
         <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col lg:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
@@ -201,6 +222,26 @@ export default function ProjectsPage() {
                 className="pl-10"
                 data-testid="search-input"
               />
+            </div>
+            <div className="flex gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">Start Date</Label>
+                <Input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  data-testid="start-date-filter"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-500">End Date</Label>
+                <Input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  data-testid="end-date-filter"
+                />
+              </div>
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-full sm:w-40" data-testid="status-filter">

@@ -30,6 +30,7 @@ export default function ProjectDetailPage() {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState(null);
 
   const [editForm, setEditForm] = useState({
     name: '',
@@ -175,6 +176,27 @@ export default function ProjectDetailPage() {
       toast.error('Failed to download report');
     } finally {
       setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadReceipt = async (paymentId) => {
+    setDownloadingReceiptId(paymentId);
+    try {
+      const response = await axios.get(`${API_URL}/payments/${paymentId}/receipt/pdf`, {
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `payment_receipt_${paymentId.slice(0, 8)}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('Receipt downloaded');
+    } catch (error) {
+      toast.error('Failed to download receipt');
+    } finally {
+      setDownloadingReceiptId(null);
     }
   };
 
@@ -699,15 +721,27 @@ export default function ProjectDetailPage() {
                                 {payment.remark || '-'}
                               </td>
                               <td className="py-2 px-3 text-center">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
-                                  onClick={() => handleDeletePayment(payment.id)}
-                                  data-testid={`delete-payment-${payment.id}`}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
+                                <div className="flex items-center justify-center gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8"
+                                    onClick={() => handleDownloadReceipt(payment.id)}
+                                    disabled={downloadingReceiptId === payment.id}
+                                    data-testid={`print-payment-${payment.id}`}
+                                  >
+                                    {downloadingReceiptId === payment.id ? 'Printing...' : 'Print'}
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => handleDeletePayment(payment.id)}
+                                    data-testid={`delete-payment-${payment.id}`}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </td>
                             </tr>
                           ))}
