@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -33,11 +33,7 @@ export default function LetterheadsPage() {
     signatory_id: ''
   });
 
-  useEffect(() => {
-    fetchData();
-  }, [searchQuery, startDate, endDate]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [letterheadsRes, signatoriesRes, settingsRes] = await Promise.all([
         axios.get(`${API_URL}/letterheads`, {
@@ -58,7 +54,11 @@ export default function LetterheadsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchQuery, startDate, endDate]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

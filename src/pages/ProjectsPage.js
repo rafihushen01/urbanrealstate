@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -33,11 +33,7 @@ export default function ProjectsPage() {
     status: 'active'
   });
 
-  useEffect(() => {
-    fetchProjects();
-  }, [searchQuery, startDate, endDate]);
-
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     try {
       const response = await axios.get(`${API_URL}/projects`, {
         params: {
@@ -52,7 +48,11 @@ export default function ProjectsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchQuery, startDate, endDate]);
+
+  useEffect(() => {
+    fetchProjects();
+  }, [fetchProjects]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

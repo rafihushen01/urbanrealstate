@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -17,15 +17,7 @@ export default function ClientDashboardPage() {
 
   const token = useMemo(() => localStorage.getItem('client_token'), []);
 
-  useEffect(() => {
-    if (!token) {
-      navigate('/client/login');
-      return;
-    }
-    fetchData();
-  }, [token, navigate]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [profileRes, projectsRes] = await Promise.all([
@@ -39,7 +31,15 @@ export default function ClientDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      navigate('/client/login');
+      return;
+    }
+    fetchData();
+  }, [fetchData, token, navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem('client_token');
