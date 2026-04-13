@@ -3,9 +3,10 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Users, LogOut, Building2, CreditCard } from 'lucide-react';
+import { Users, LogOut, Building2, CreditCard, Upload } from 'lucide-react';
 import { formatCurrency, formatDate } from '../lib/utils';
 import { toast } from 'sonner';
+import whiteLogo from '../assets/urbanwhitelogo.png';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL + '/api';
 
@@ -14,6 +15,7 @@ export default function ClientDashboardPage() {
   const [profile, setProfile] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingPhoto, setUpdatingPhoto] = useState(false);
 
   const token = useMemo(() => localStorage.getItem('client_token'), []);
 
@@ -47,6 +49,27 @@ export default function ClientDashboardPage() {
     navigate('/');
   };
 
+  const handleProfilePhotoUpdate = async (file) => {
+    if (!file || !token) return;
+    setUpdatingPhoto(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const response = await axios.post(`${API_URL}/clients/me/photo`, form, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      setProfile(response.data);
+      toast.success('Profile photo updated');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to update profile photo');
+    } finally {
+      setUpdatingPhoto(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -60,15 +83,20 @@ export default function ClientDashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-6">
       <div className="max-w-6xl mx-auto space-y-6">
+        <div className="bg-slate-900 rounded-xl px-5 py-4 flex items-center justify-between">
+          <img src={whiteLogo} alt="Urban Sight" className="h-10 w-auto" />
+          <Button variant="outline" className="border-slate-500 text-slate-100 hover:bg-slate-800" onClick={handleLogout}>
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Client Dashboard</h1>
             <p className="text-slate-500 mt-1">Welcome back, {profile.name}</p>
           </div>
-          <Button variant="outline" onClick={handleLogout}>
-            <LogOut className="h-4 w-4 mr-2" />
-            Logout
-          </Button>
+          <div className="text-sm text-slate-500">Manage your profile and project updates</div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -80,6 +108,31 @@ export default function ClientDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              <div className="flex items-center gap-4 pb-2 border-b border-slate-100">
+                {profile.photo ? (
+                  <img
+                    src={profile.photo}
+                    alt="Profile"
+                    className="h-20 w-20 rounded-full object-cover border border-slate-200"
+                  />
+                ) : (
+                  <div className="h-20 w-20 rounded-full border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500 text-xl font-semibold">
+                    {(profile.name || 'U').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary text-white text-sm cursor-pointer hover:bg-primary/90">
+                  <Upload className="h-4 w-4" />
+                  {updatingPhoto ? 'Uploading...' : 'Change Photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) handleProfilePhotoUpdate(e.target.files[0]);
+                    }}
+                  />
+                </label>
+              </div>
               <p className="text-slate-700"><span className="text-slate-500">Name:</span> {profile.name}</p>
               <p className="text-slate-700"><span className="text-slate-500">Phone:</span> {profile.phone}</p>
               <p className="text-slate-700"><span className="text-slate-500">Email:</span> {profile.email}</p>

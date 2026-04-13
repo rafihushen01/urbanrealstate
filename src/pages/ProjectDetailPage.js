@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { 
   ArrowLeft, Building2, User, Phone, MapPin, Calendar,
   Plus, Trash2, Download, DollarSign, TrendingUp, TrendingDown,
-  FileText, CreditCard, Banknote, Edit, Smartphone
+  FileText, CreditCard, Banknote, Edit, Smartphone, Upload, Eye, File, Image as ImageIcon, FileSpreadsheet, FileVideo
 } from 'lucide-react';
 import { formatCurrency, formatDate, getStatusColor } from '../lib/utils';
 import { toast } from 'sonner';
@@ -31,6 +31,9 @@ export default function ProjectDetailPage() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadingReceiptId, setDownloadingReceiptId] = useState(null);
+  const [projectFiles, setProjectFiles] = useState([]);
+  const [uploadingProjectFile, setUploadingProjectFile] = useState(false);
+  const [replacingFileId, setReplacingFileId] = useState(null);
 
   const [editForm, setEditForm] = useState({
     name: '',
@@ -59,14 +62,16 @@ export default function ProjectDetailPage() {
 
   const fetchProjectData = useCallback(async () => {
     try {
-      const [projectRes, costsRes, paymentsRes] = await Promise.all([
+      const [projectRes, costsRes, paymentsRes, filesRes] = await Promise.all([
         axios.get(`${API_URL}/projects/${id}`),
         axios.get(`${API_URL}/costs/${id}`),
-        axios.get(`${API_URL}/payments/${id}`)
+        axios.get(`${API_URL}/payments/${id}`),
+        axios.get(`${API_URL}/projects/${id}/files`)
       ]);
       setProject(projectRes.data);
       setCosts(costsRes.data);
       setPayments(paymentsRes.data);
+      setProjectFiles(filesRes.data);
       
       // Set edit form data
       setEditForm({
@@ -197,6 +202,64 @@ export default function ProjectDetailPage() {
       toast.error('Failed to download receipt');
     } finally {
       setDownloadingReceiptId(null);
+    }
+  };
+
+  const getProjectFileIcon = (type) => {
+    if (!type) return <File className="h-4 w-4 text-slate-500" />;
+    if (type.startsWith('image/')) return <ImageIcon className="h-4 w-4 text-emerald-600" />;
+    if (type.startsWith('video/')) return <FileVideo className="h-4 w-4 text-purple-600" />;
+    if (type.includes('sheet') || type.includes('excel') || type.includes('csv')) {
+      return <FileSpreadsheet className="h-4 w-4 text-green-600" />;
+    }
+    if (type.includes('pdf')) return <FileText className="h-4 w-4 text-red-600" />;
+    return <File className="h-4 w-4 text-slate-500" />;
+  };
+
+  const uploadProjectFile = async (file) => {
+    if (!file) return;
+    setUploadingProjectFile(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      await axios.post(`${API_URL}/projects/${id}/files`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success('File uploaded');
+      fetchProjectData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to upload file');
+    } finally {
+      setUploadingProjectFile(false);
+    }
+  };
+
+  const replaceProjectFile = async (fileId, file) => {
+    if (!file) return;
+    setReplacingFileId(fileId);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      await axios.put(`${API_URL}/projects/${id}/files/${fileId}`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success('File replaced');
+      fetchProjectData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to replace file');
+    } finally {
+      setReplacingFileId(null);
+    }
+  };
+
+  const deleteProjectFile = async (fileId) => {
+    if (!window.confirm('Delete this file?')) return;
+    try {
+      await axios.delete(`${API_URL}/projects/${id}/files/${fileId}`);
+      toast.success('File deleted');
+      fetchProjectData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to delete file');
     }
   };
 
@@ -405,56 +468,136 @@ export default function ProjectDetailPage() {
       {/* Project Info & Tabs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Project Info */}
-        <Card className="border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary" />
-              Project Details
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {project.description && (
-              <div>
-                <p className="text-sm text-slate-500 mb-1">Description</p>
-                <p className="text-slate-700">{project.description}</p>
-              </div>
-            )}
-            {project.address && (
-              <div className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-slate-400 mt-0.5" />
+        <div className="space-y-6">
+          <Card className="border-slate-200">
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-primary" />
+                Project Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {project.description && (
                 <div>
-                  <p className="text-sm text-slate-500">Address</p>
-                  <p className="text-slate-700">{project.address}</p>
+                  <p className="text-sm text-slate-500 mb-1">Description</p>
+                  <p className="text-slate-700">{project.description}</p>
+                </div>
+              )}
+              {project.address && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 text-slate-400 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-slate-500">Address</p>
+                    <p className="text-slate-700">{project.address}</p>
+                  </div>
+                </div>
+              )}
+              <div className="border-t pt-4">
+                <p className="text-sm font-medium text-slate-700 mb-3">Client Information</p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4 text-slate-400" />
+                    <span className="text-slate-700">{project.client_name}</span>
+                  </div>
+                  {project.client_mobile && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-slate-400" />
+                      <span className="text-slate-700">{project.client_mobile}</span>
+                    </div>
+                  )}
+                  {project.client_address && (
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-slate-400" />
+                      <span className="text-slate-700">{project.client_address}</span>
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
-            <div className="border-t pt-4">
-              <p className="text-sm font-medium text-slate-700 mb-3">Client Information</p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-slate-400" />
-                  <span className="text-slate-700">{project.client_name}</span>
-                </div>
-                {project.client_mobile && (
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-slate-400" />
-                    <span className="text-slate-700">{project.client_mobile}</span>
-                  </div>
-                )}
-                {project.client_address && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-slate-400" />
-                    <span className="text-slate-700">{project.client_address}</span>
-                  </div>
-                )}
+              <div className="flex items-center gap-2 text-sm text-slate-500">
+                <Calendar className="h-4 w-4" />
+                Created: {formatDate(project.created_at)}
               </div>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <Calendar className="h-4 w-4" />
-              Created: {formatDate(project.created_at)}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200" data-testid="project-files-card">
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                Project Files
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary text-white text-sm cursor-pointer hover:bg-primary/90">
+                <Upload className="h-4 w-4" />
+                {uploadingProjectFile ? 'Uploading...' : 'Upload File'}
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) uploadProjectFile(e.target.files[0]);
+                  }}
+                />
+              </label>
+
+              {projectFiles.length > 0 ? (
+                <div className="space-y-2">
+                  {projectFiles.map((file) => (
+                    <div key={file.id} className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <span className="mt-0.5">{getProjectFileIcon(file.file_type)}</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-800 truncate">{file.file_name}</p>
+                            <p className="text-xs text-slate-500">
+                              {(file.file_size / 1024).toFixed(1)} KB
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <a
+                            href={file.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white"
+                            title="View file"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </a>
+                          <label className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white cursor-pointer" title="Replace file">
+                            <Upload className="h-4 w-4" />
+                            <input
+                              type="file"
+                              className="hidden"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) replaceProjectFile(file.id, e.target.files[0]);
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"
+                            onClick={() => deleteProjectFile(file.id)}
+                            title="Delete file"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                      {replacingFileId === file.id && (
+                        <p className="text-xs text-primary mt-2">Replacing file...</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-sm text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-lg p-4">
+                  No files uploaded yet. Upload images, videos, PDF, Excel, or any project document.
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Tabs for Cost & Payment */}
         <div className="lg:col-span-2">

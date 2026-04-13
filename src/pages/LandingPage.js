@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Building2, ChartBar, FileText, Receipt, ArrowRight, CheckCircle } from 'lucide-react';
+import whiteLogo from '../assets/urbanwhitelogo.png';
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png";
 const HERO_BG = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80";
@@ -48,7 +49,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <img src={LOGO_URL} alt="Urban Sight" className="h-10 w-auto" />
+              <img src={whiteLogo} alt="Urban Sight" className="h-10 w-auto" />
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -90,7 +91,7 @@ export default function LandingPage() {
       >
         <div className="absolute inset-0 hero-gradient"></div>
         <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-          <img src={LOGO_URL} alt="Urban Sight" className="h-20 w-auto mx-auto mb-8" />
+          <img src={whiteLogo} alt="Urban Sight" className="h-20 w-auto mx-auto mb-8" />
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
             Enterprise Resource Planning
             <span className="block text-blue-300">for Real Estate</span>
@@ -170,7 +171,7 @@ export default function LandingPage() {
             <div className="relative">
               <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl p-8 border border-primary/20">
                 <img 
-                  src={LOGO_URL} 
+                  src={whiteLogo} 
                   alt="Urban Sight Logo" 
                   className="w-full max-w-xs mx-auto opacity-80"
                 />
@@ -208,7 +209,7 @@ export default function LandingPage() {
               <img src={LOGO_URL} alt="Urban Sight" className="h-10 w-auto" />
             </div>
             <p className="text-slate-400 text-sm">
-              © 2024 URBAN SIGHT Real Estate LTD. All rights reserved.
+              (c) 2024 URBAN SIGHT Real Estate LTD. All rights reserved.
             </p>
           </div>
         </div>

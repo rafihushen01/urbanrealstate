@@ -14,8 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
-
-const LOGO_URL = "https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png";
+import whiteLogo from '../../assets/urbanwhitelogo.png';
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
@@ -46,7 +45,7 @@ export default function Sidebar({ collapsed, onToggle }) {
       <div className="p-4 border-b border-slate-700/50">
         <div className="flex items-center justify-between">
           <img 
-            src={LOGO_URL} 
+            src={whiteLogo} 
             alt="Urban Sight" 
             className={cn(
               "transition-all duration-300",

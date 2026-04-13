@@ -5,7 +5,8 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Building2, Lock, Mail, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Building2, Lock, Mail, ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import whiteLogo from '../assets/urbanwhitelogo.png';
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png";
 const SIDE_BG = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80";
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -46,7 +48,9 @@ export default function LoginPage() {
       >
         <div className="absolute inset-0 hero-gradient"></div>
         <div className="relative z-10 flex flex-col justify-center p-12">
-          <img src={LOGO_URL} alt="Urban Sight" className="h-16 w-auto mb-8" />
+          <div className="mb-10">
+            <img src={whiteLogo} alt="Urban Sight" className="w-full max-w-[360px] h-auto object-contain drop-shadow-lg" />
+          </div>
           <h1 className="text-4xl font-bold text-white mb-4">
             Welcome Back
           </h1>
@@ -102,7 +106,7 @@ export default function LoginPage() {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="admin@urbansight.com"
+                      placeholder="Enter admin email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 input-field"
@@ -120,14 +124,22 @@ export default function LoginPage() {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
                       id="password"
-                      type="password"
-                      placeholder="••••••••"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Enter password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10 input-field"
+                      className="pl-10 pr-10 input-field"
                       required
                       data-testid="password-input"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </div>
                 </div>
 
@@ -151,14 +163,6 @@ export default function LoginPage() {
                 </Button>
               </form>
 
-              <div className="mt-6 pt-6 border-t border-slate-200">
-                <p className="text-center text-sm text-slate-500">
-                  Default credentials:
-                </p>
-                <p className="text-center text-xs text-slate-400 mt-1 font-mono">
-                  admin@urbansight.com / Admin@123
-                </p>
-              </div>
             </CardContent>
           </Card>
         </div>

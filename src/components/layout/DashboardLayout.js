@@ -5,6 +5,7 @@ import Sidebar from './Sidebar';
 import { cn } from '../../lib/utils';
 import { Menu } from 'lucide-react';
 import { Button } from '../ui/button';
+import whiteLogo from '../../assets/urbanwhitelogo.png';
 
 export default function DashboardLayout() {
   const { isAuthenticated, loading } = useAuth();
@@ -29,17 +30,18 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="text-white hover:bg-slate-700/50 hover:text-white"
           data-testid="mobile-menu-btn"
         >
           <Menu className="h-6 w-6" />
         </Button>
         <img 
-          src="https://customer-assets.emergentagent.com/job_5570223f-9857-4032-90cd-6f5437a383e9/artifacts/z5c45tq6_logo.png" 
+          src={whiteLogo}
           alt="Logo" 
           className="h-8 w-auto"
         />
