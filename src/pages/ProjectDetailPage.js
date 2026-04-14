@@ -216,30 +216,19 @@ export default function ProjectDetailPage() {
     return <File className="h-4 w-4 text-slate-500" />;
   };
 
-  const getProjectFileViewUrl = (file) => {
-    const url = (file?.url || '').trim();
-    if (!url) return '#';
-
-    const type = (file?.file_type || '').toLowerCase();
-    const extension = (file?.file_name || '').split('.').pop()?.toLowerCase() || '';
-    const isDocument =
-      type.includes('pdf') ||
-      type.includes('excel') ||
-      type.includes('sheet') ||
-      type.includes('csv') ||
-      ['pdf', 'xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'txt'].includes(extension);
-
-    if (!isDocument) return url;
-
-    let normalized = url.replace('/image/upload/', '/raw/upload/').replace('/video/upload/', '/raw/upload/');
-    const hasQuery = normalized.includes('?');
-    const base = hasQuery ? normalized.split('?')[0] : normalized;
-    const query = hasQuery ? normalized.slice(normalized.indexOf('?')) : '';
-    if (extension && !base.toLowerCase().endsWith(`.${extension}`)) {
-      normalized = `${base}.${extension}${query}`;
+  const viewProjectFile = async (file) => {
+    try {
+      const response = await axios.get(`${API_URL}/projects/${id}/files/${file.id}/view`, {
+        responseType: 'blob'
+      });
+      const contentType = response.headers?.['content-type'] || file.file_type || 'application/octet-stream';
+      const blob = new Blob([response.data], { type: contentType });
+      const objectUrl = window.URL.createObjectURL(blob);
+      window.open(objectUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => window.URL.revokeObjectURL(objectUrl), 60000);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to view file');
     }
-
-    return normalized;
   };
 
   const uploadProjectFile = async (file) => {
@@ -581,15 +570,14 @@ export default function ProjectDetailPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          <a
-                            href={getProjectFileViewUrl(file)}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            onClick={() => viewProjectFile(file)}
                             className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white"
                             title="View file"
                           >
                             <Eye className="h-4 w-4" />
-                          </a>
+                          </button>
                           <label className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white cursor-pointer" title="Replace file">
                             <Upload className="h-4 w-4" />
                             <input
