@@ -216,6 +216,32 @@ export default function ProjectDetailPage() {
     return <File className="h-4 w-4 text-slate-500" />;
   };
 
+  const getProjectFileViewUrl = (file) => {
+    const url = (file?.url || '').trim();
+    if (!url) return '#';
+
+    const type = (file?.file_type || '').toLowerCase();
+    const extension = (file?.file_name || '').split('.').pop()?.toLowerCase() || '';
+    const isDocument =
+      type.includes('pdf') ||
+      type.includes('excel') ||
+      type.includes('sheet') ||
+      type.includes('csv') ||
+      ['pdf', 'xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'txt'].includes(extension);
+
+    if (!isDocument) return url;
+
+    let normalized = url.replace('/image/upload/', '/raw/upload/').replace('/video/upload/', '/raw/upload/');
+    const hasQuery = normalized.includes('?');
+    const base = hasQuery ? normalized.split('?')[0] : normalized;
+    const query = hasQuery ? normalized.slice(normalized.indexOf('?')) : '';
+    if (extension && !base.toLowerCase().endsWith(`.${extension}`)) {
+      normalized = `${base}.${extension}${query}`;
+    }
+
+    return normalized;
+  };
+
   const uploadProjectFile = async (file) => {
     if (!file) return;
     setUploadingProjectFile(true);
@@ -556,7 +582,7 @@ export default function ProjectDetailPage() {
                         </div>
                         <div className="flex items-center gap-1">
                           <a
-                            href={file.url}
+                            href={getProjectFileViewUrl(file)}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white"
