@@ -231,6 +231,27 @@ export default function ProjectDetailPage() {
     }
   };
 
+  const downloadProjectFile = async (file) => {
+    try {
+      const response = await axios.get(`${API_URL}/projects/${id}/files/${file.id}/view`, {
+        responseType: 'blob'
+      });
+      const contentType = response.headers?.['content-type'] || file.file_type || 'application/octet-stream';
+      const blob = new Blob([response.data], { type: contentType });
+      const objectUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = file.file_name || `project-file-${file.id}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(objectUrl);
+      toast.success('File downloaded');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to download file');
+    }
+  };
+
   const uploadProjectFile = async (file) => {
     if (!file) return;
     setUploadingProjectFile(true);
@@ -577,6 +598,14 @@ export default function ProjectDetailPage() {
                             title="View file"
                           >
                             <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => downloadProjectFile(file)}
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white"
+                            title={file.file_type?.includes('pdf') ? 'Download PDF' : 'Download file'}
+                          >
+                            <Download className="h-4 w-4" />
                           </button>
                           <label className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 text-slate-600 hover:bg-white cursor-pointer" title="Replace file">
                             <Upload className="h-4 w-4" />
