@@ -1,70 +1,97 @@
-# Getting Started with Create React App
+# Frontend README
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This folder contains the React frontend for the UrbanSight Real Estate project.
 
-## Available Scripts
+## What this frontend does
 
-In the project directory, you can run:
+- Shows the web UI for users and admin
+- Connects to backend APIs
+- Uses modern reusable UI components
+- Builds a production-ready static bundle
 
-### `npm start`
+## Tech stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React 19
+- React Router
+- CRACO (Create React App override)
+- Tailwind CSS
+- Axios
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Quick start
 
-### `npm test`
+1. Open a terminal in `frontend`.
+2. Install dependencies.
+3. Configure environment values.
+4. Run the app.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 1) Install dependencies
 
-### `npm run build`
+Using Yarn (recommended for this repo):
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+yarn install
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Or using npm:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm install
+```
 
-### `npm run eject`
+### 2) Configure `.env`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Create/update `.env` in `frontend`:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```env
+REACT_APP_BACKEND_URL=http://localhost:8000
+ENABLE_HEALTH_CHECK=false
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### 3) Run frontend
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+yarn start
+```
 
-## Learn More
+Or:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+App runs at: `http://localhost:3000`
 
-### Code Splitting
+## Build for production
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```bash
+yarn build
+```
 
-### Analyzing the Bundle Size
+Or:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```bash
+npm run build
+```
 
-### Making a Progressive Web App
+The production build is generated in the `build/` folder.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Project structure
 
-### Advanced Configuration
+- `src/`: Application source code
+- `public/`: Static public assets
+- `scripts/`: Local utility scripts used by this project
+- `craco.config.js`: CRACO customization config
+- `tailwind.config.js`: Tailwind theme/config
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Learning path for beginners
 
-### Deployment
+1. Start from `src` and locate the main router and page components.
+2. Track API calls (usually through Axios) and match them with backend endpoints.
+3. Update one UI component and verify hot reload behavior.
+4. Run production build and compare `start` vs `build` workflow.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Common troubleshooting
 
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- If API calls fail, confirm backend is running on `http://localhost:8000`.
+- If dependencies fail to install, delete `node_modules` and reinstall.
+- If port 3000 is busy, React will prompt for another port.
